@@ -187,15 +187,14 @@ void LinkManager::pushApList() {
   JsonArray arr = doc.createNestedArray("aps");
   if (access_points) {
     for (int i = 0; i < access_points->size() && i < 80; i++) {
-      AccessPoint* ap = access_points->get(i);
-      if (!ap) continue;
+      AccessPoint ap = access_points->get(i);
       JsonObject o = arr.createNestedObject();
       o["i"] = i;
-      o["ssid"] = escapeJson(ap->essid);
-      o["bssid"] = macToString(ap->bssid);
-      o["ch"] = ap->channel;
-      o["rssi"] = ap->rssi;
-      o["sel"] = ap->selected;
+      o["ssid"] = escapeJson(ap.essid);
+      o["bssid"] = macToString(ap.bssid);
+      o["ch"] = ap.channel;
+      o["rssi"] = ap.rssi;
+      o["sel"] = ap.selected;
     }
   }
   String out;
@@ -209,14 +208,13 @@ void LinkManager::pushBleList() {
   JsonArray arr = doc.createNestedArray("devices");
   if (ble_devices) {
     for (int i = 0; i < ble_devices->size() && i < 80; i++) {
-      BleDevice* d = ble_devices->get(i);
-      if (!d) continue;
+      BleDevice d = ble_devices->get(i);
       JsonObject o = arr.createNestedObject();
       o["i"] = i;
-      o["name"] = escapeJson(d->name);
-      o["bssid"] = macToString(d->mac);
-      o["rssi"] = d->rssi;
-      o["sel"] = d->selected;
+      o["name"] = escapeJson(d.name);
+      o["bssid"] = macToString(d.mac);
+      o["rssi"] = d.rssi;
+      o["sel"] = d.selected;
     }
   }
   String out;
