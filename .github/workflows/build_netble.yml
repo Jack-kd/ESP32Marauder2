@@ -150,7 +150,7 @@ jobs:
         uses: ArminJo/arduino-test-compile@v3.3.0
         with:
           sketch-names: esp32_marauder.ino
-          arduino-board-fqbn: "esp32:esp32:d32:FlashSize=16M,PartitionScheme=min_spiffs,PSRAM=enabled"
+          arduino-board-fqbn: "esp32:esp32:esp32:FlashSize=16M,PartitionScheme=min_spiffs,PSRAM=enabled"
           extra-arduino-cli-args: "--warnings none --build-property compiler.cpp.extra_flags='-D${{ env.FLAG }}'"
           arduino-platform: esp32:esp32@${{ env.IDF_VER }}
           platform-url: https://github.com/espressif/arduino-esp32/releases/download/${{ env.IDF_VER }}/package_esp32_dev_index.json
@@ -159,7 +159,7 @@ jobs:
         run: |
           VERSION=$(grep '#define MARAUDER_VERSION' esp32_marauder/configs.h | sed -E 's/.*"v([^"]+)"/v\1/' | tr '.' '_')
           DATE=$(date +%Y%m%d)
-          BD=./esp32_marauder/build/esp32.esp32.d32
+          BD=./esp32_marauder/build/esp32.esp32.esp32
           ls -la "$BD"
           mkdir -p out
           cp "$BD/esp32_marauder.ino.bin" "out/netble_firmware_${VERSION}_${DATE}.bin"
