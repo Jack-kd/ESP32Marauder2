@@ -197,17 +197,10 @@ class BleManager(private val context: Context) {
     fun sendCommand(cmd: String) {
         val ch = cmdChar ?: run { appendMsg("未连接"); return }
         val payload = "{\"id\":${++cmdSeq},\"cmd\":${quote(cmd)}}".toByteArray(Charsets.UTF_8)
-        // Split into MTU-safe chunks (leave 3 bytes for ATT header). Effective MTU ~= 500.
-        val mtu = gatt?.getMtu() ?: 23
-        val chunkSize = (mtu - 3).coerceAtLeast(20).coerceAtMost(240)
-        if (payload.size <= chunkSize) {
-            writeChunk(ch, payload)
-        } else {
-            // For long commands, fragment with a trailing newline marker is not ideal;
-            // CLI commands here are short, so just send first chunk (documented limit).
-            writeChunk(ch, payload.copyOfRange(0, chunkSize))
-            appendMsg("命令过长，已截断至 ${chunkSize} 字节")
-        }
+        // Android splits writes larger than the negotiated MTU automatically for
+        // WRITE_TYPE_DEFAULT. Commands here are short (<200 bytes); keep commands
+        // concise and the whole JSON fits within a typical negotiated MTU (517).
+        writeChunk(ch, payload)
     }
 
     private fun quote(s: String): String {
