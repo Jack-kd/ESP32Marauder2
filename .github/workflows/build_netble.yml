@@ -47,49 +47,94 @@ jobs:
 
       - name: Install ESP32Ping
         uses: actions/checkout@v4
-        with: { repository: marian-craciunescu/ESP32Ping, ref: '1.6', path: CustomESP32Ping }
+        with:
+          repository: marian-craciunescu/ESP32Ping
+          ref: '1.6'
+          path: CustomESP32Ping
       - name: Install AsyncTCP
         uses: actions/checkout@v4
-        with: { repository: ESP32Async/AsyncTCP, ref: v3.4.8, path: CustomAsyncTCP }
+        with:
+          repository: ESP32Async/AsyncTCP
+          ref: v3.4.8
+          path: CustomAsyncTCP
       - name: Install MicroNMEA
         uses: actions/checkout@v4
-        with: { repository: stevemarple/MicroNMEA, ref: v2.0.6, path: CustomMicroNMEA }
+        with:
+          repository: stevemarple/MicroNMEA
+          ref: v2.0.6
+          path: CustomMicroNMEA
       - name: Install ESPAsyncWebServer
         uses: actions/checkout@v4
-        with: { repository: ESP32Async/ESPAsyncWebServer, ref: v3.8.1, path: CustomESPAsyncWebServer }
+        with:
+          repository: ESP32Async/ESPAsyncWebServer
+          ref: v3.8.1
+          path: CustomESPAsyncWebServer
       - name: Install TFT_eSPI
         uses: actions/checkout@v4
-        with: { repository: Bodmer/TFT_eSPI, ref: V2.5.34, path: CustomTFT_eSPI }
+        with:
+          repository: Bodmer/TFT_eSPI
+          ref: V2.5.34
+          path: CustomTFT_eSPI
       - name: Install XPT2046_Touchscreen
         uses: actions/checkout@v4
-        with: { repository: PaulStoffregen/XPT2046_Touchscreen, ref: v1.4, path: CustomXPT2046_Touchscreen }
+        with:
+          repository: PaulStoffregen/XPT2046_Touchscreen
+          ref: v1.4
+          path: CustomXPT2046_Touchscreen
       - name: Install lv_arduino
         uses: actions/checkout@v4
-        with: { repository: lvgl/lv_arduino, ref: 3.0.0, path: Customlv_arduino }
+        with:
+          repository: lvgl/lv_arduino
+          ref: 3.0.0
+          path: Customlv_arduino
       - name: Install JPEGDecoder
         uses: actions/checkout@v4
-        with: { repository: Bodmer/JPEGDecoder, ref: 1.8.0, path: CustomJPEGDecoder }
+        with:
+          repository: Bodmer/JPEGDecoder
+          ref: 1.8.0
+          path: CustomJPEGDecoder
       - name: Install NimBLE-Arduino
         uses: actions/checkout@v4
-        with: { repository: h2zero/NimBLE-Arduino, ref: ${{ env.NIMBLE_VER }}, path: CustomNimBLE-Arduino }
+        with:
+          repository: h2zero/NimBLE-Arduino
+          ref: ${{ env.NIMBLE_VER }}
+          path: CustomNimBLE-Arduino
       - name: Install Adafruit_NeoPixel
         uses: actions/checkout@v4
-        with: { repository: adafruit/Adafruit_NeoPixel, ref: 1.12.0, path: CustomAdafruit_NeoPixel }
+        with:
+          repository: adafruit/Adafruit_NeoPixel
+          ref: 1.12.0
+          path: CustomAdafruit_NeoPixel
       - name: Install ArduinoJson
         uses: actions/checkout@v4
-        with: { repository: bblanchon/ArduinoJson, ref: v6.18.2, path: CustomArduinoJson }
+        with:
+          repository: bblanchon/ArduinoJson
+          ref: v6.18.2
+          path: CustomArduinoJson
       - name: Install LinkedList
         uses: actions/checkout@v4
-        with: { repository: ivanseidel/LinkedList, ref: v1.3.3, path: CustomLinkedList }
+        with:
+          repository: ivanseidel/LinkedList
+          ref: v1.3.3
+          path: CustomLinkedList
       - name: Install EspSoftwareSerial
         uses: actions/checkout@v4
-        with: { repository: plerup/espsoftwareserial, ref: 8.1.0, path: CustomEspSoftwareSerial }
+        with:
+          repository: plerup/espsoftwareserial
+          ref: 8.1.0
+          path: CustomEspSoftwareSerial
       - name: Install Adafruit_BusIO
         uses: actions/checkout@v4
-        with: { repository: adafruit/Adafruit_BusIO, ref: 1.15.0, path: CustomAdafruit_BusIO }
+        with:
+          repository: adafruit/Adafruit_BusIO
+          ref: 1.15.0
+          path: CustomAdafruit_BusIO
       - name: Install Adafruit_MAX1704X
         uses: actions/checkout@v4
-        with: { repository: adafruit/Adafruit_MAX1704X, ref: 1.0.2, path: CustomAdafruit_MAX1704X }
+        with:
+          repository: adafruit/Adafruit_MAX1704X
+          ref: 1.0.2
+          path: CustomAdafruit_MAX1704X
       - name: Install Adafruit_TCA8418
         run: cp -r libraries/Adafruit_TCA8418 CustomAdafruit_TCA8418
 
