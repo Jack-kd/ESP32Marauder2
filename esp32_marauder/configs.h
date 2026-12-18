@@ -28,6 +28,10 @@
   //#define MARAUDER_MULTIBOARD_S3
   //#define ESP32_LDDB
   //#define MARAUDER_DEV_BOARD_PRO
+  // MARAUDER_NETBLE: headless ESP32 (classic ESP32-D0WD-V3, 16MB flash + 8MB PSRAM)
+  // controlled over BLE GATT (primary) + SoftAP HTTP/WebSocket (backup).
+  // No TFT / buttons; the UI lives in the companion Android app / web page.
+  //#define MARAUDER_NETBLE
   //#define XIAO_ESP32_S3
   //#define XIAO_ESP32_C5
   //#define MARAUDER_REV_FEATHER
@@ -125,6 +129,8 @@
     #define HARDWARE_NAME "ESP32 LDDB"
   #elif defined(MARAUDER_DEV_BOARD_PRO)
     #define HARDWARE_NAME "Flipper Zero Dev Board Pro"
+  #elif defined(MARAUDER_NETBLE)
+    #define HARDWARE_NAME "Marauder NetBLE (WiFi+BLE)"
   #elif defined(XIAO_ESP32_S3)
     #define HARDWARE_NAME "XIAO ESP32 S3"
   #elif defined(XIAO_ESP32_C5)
@@ -580,6 +586,22 @@
     #define HAS_NIMBLE_2
     #define HAS_IDF_3
     #define HAS_DIRECT_UPLOAD
+  #endif
+
+  #ifdef MARAUDER_NETBLE
+    // Headless dual-communication board: classic ESP32-D0WD-V3, 16MB flash, 8MB PSRAM.
+    #define HAS_BT
+    #define HAS_NIMBLE_2
+    #define HAS_IDF_3
+    #define HAS_PSRAM
+    #define HAS_NETBLE_LINK        // enables LinkManager (BLE + SoftAP auto-failover)
+    //#define HAS_SCREEN
+    //#define HAS_BUTTONS
+    //#define HAS_SD
+    //#define USE_SD
+    //#define HAS_BATTERY
+    //#define HAS_GPS
+    //#define HAS_NEOPIXEL_LED
   #endif
 
   #ifdef XIAO_ESP32_S3

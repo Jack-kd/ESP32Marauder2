@@ -41,6 +41,7 @@ https://www.online-utility.org/image/convert/to/XBM
 #include "settings.h"
 #include "CommandLine.h"
 #include "ReconMission.h"
+#include "LinkManager.h"
 #if defined(HAS_CSI_MOTION)
   #include "CsiMotionMonitor.h"
 #endif
@@ -140,6 +141,9 @@ Buffer buffer_obj;
 Settings settings_obj;
 CommandLine cli_obj;
 ReconMission recon_obj;
+#ifdef HAS_NETBLE_LINK
+  LinkManager link_obj;
+#endif
 #if defined(HAS_CSI_MOTION)
   CsiMotionMonitor csi_motion_obj;
 #endif
@@ -507,8 +511,12 @@ void setup()
   menu_function_obj.changeMenu(menu_function_obj.current_menu);*/
 
   wifi_scan_obj.StartScan(WIFI_SCAN_OFF);
-  
+
   cli_obj.RunSetup();
+
+  #ifdef HAS_NETBLE_LINK
+    link_obj.begin();
+  #endif
 }
 
 
@@ -543,6 +551,9 @@ void loop()
   cli_obj.main(currentTime);
   wifi_scan_obj.main(currentTime);
   recon_obj.main(currentTime);
+  #ifdef HAS_NETBLE_LINK
+    link_obj.main(currentTime);
+  #endif
   #if defined(HAS_CSI_MOTION)
     csi_motion_obj.main(currentTime);
   #endif

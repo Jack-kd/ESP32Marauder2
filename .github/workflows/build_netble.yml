@@ -1,0 +1,132 @@
+name: Build NetBLE Firmware (WiFi+BLE auto-failover)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ web-ble-control ]
+
+concurrency:
+  group: netble-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      FLAG: MARAUDER_NETBLE
+      IDF_VER: "3.3.4"
+      NIMBLE_VER: "2.3.8"
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Arduino CLI
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/arduino/arduino-cli/master/install.sh | sh
+          echo "$GITHUB_WORKSPACE/bin" >> $GITHUB_PATH
+
+      - name: Warm up core (TestFile)
+        uses: ArminJo/arduino-test-compile@v3.3.0
+        with:
+          sketch-names: TestFile.ino
+          arduino-board-fqbn: esp32:esp32:esp32
+          arduino-platform: esp32:esp32@${{ env.IDF_VER }}
+          platform-url: https://github.com/espressif/arduino-esp32/releases/download/${{ env.IDF_VER }}/package_esp32_dev_index.json
+
+      - name: Patch platform.txt (zmuldefs + no exceptions)
+        run: |
+          for i in $(find /home/runner/.arduino15/packages/esp32/hardware/esp32/ -name "platform.txt"); do
+            sed -i 's/compiler.c.elf.extra_flags=/compiler.c.elf.extra_flags=-Wl,-zmuldefs /' "$i"
+          done
+          for f in $(find /home/runner/.arduino15/packages/esp32/tools/esp32-arduino-libs/ -name "cpp_flags"); do
+            sed -i 's/-fexceptions/-fno-exceptions/g' "$f"
+          done
+
+      - name: Install ESP32Ping
+        uses: actions/checkout@v4
+        with: { repository: marian-craciunescu/ESP32Ping, ref: '1.6', path: CustomESP32Ping }
+      - name: Install AsyncTCP
+        uses: actions/checkout@v4
+        with: { repository: ESP32Async/AsyncTCP, ref: v3.4.8, path: CustomAsyncTCP }
+      - name: Install MicroNMEA
+        uses: actions/checkout@v4
+        with: { repository: stevemarple/MicroNMEA, ref: v2.0.6, path: CustomMicroNMEA }
+      - name: Install ESPAsyncWebServer
+        uses: actions/checkout@v4
+        with: { repository: ESP32Async/ESPAsyncWebServer, ref: v3.8.1, path: CustomESPAsyncWebServer }
+      - name: Install TFT_eSPI
+        uses: actions/checkout@v4
+        with: { repository: Bodmer/TFT_eSPI, ref: V2.5.34, path: CustomTFT_eSPI }
+      - name: Install XPT2046_Touchscreen
+        uses: actions/checkout@v4
+        with: { repository: PaulStoffregen/XPT2046_Touchscreen, ref: v1.4, path: CustomXPT2046_Touchscreen }
+      - name: Install lv_arduino
+        uses: actions/checkout@v4
+        with: { repository: lvgl/lv_arduino, ref: 3.0.0, path: Customlv_arduino }
+      - name: Install JPEGDecoder
+        uses: actions/checkout@v4
+        with: { repository: Bodmer/JPEGDecoder, ref: 1.8.0, path: CustomJPEGDecoder }
+      - name: Install NimBLE-Arduino
+        uses: actions/checkout@v4
+        with: { repository: h2zero/NimBLE-Arduino, ref: ${{ env.NIMBLE_VER }}, path: CustomNimBLE-Arduino }
+      - name: Install Adafruit_NeoPixel
+        uses: actions/checkout@v4
+        with: { repository: adafruit/Adafruit_NeoPixel, ref: 1.12.0, path: CustomAdafruit_NeoPixel }
+      - name: Install ArduinoJson
+        uses: actions/checkout@v4
+        with: { repository: bblanchon/ArduinoJson, ref: v6.18.2, path: CustomArduinoJson }
+      - name: Install LinkedList
+        uses: actions/checkout@v4
+        with: { repository: ivanseidel/LinkedList, ref: v1.3.3, path: CustomLinkedList }
+      - name: Install EspSoftwareSerial
+        uses: actions/checkout@v4
+        with: { repository: plerup/espsoftwareserial, ref: 8.1.0, path: CustomEspSoftwareSerial }
+      - name: Install Adafruit_BusIO
+        uses: actions/checkout@v4
+        with: { repository: adafruit/Adafruit_BusIO, ref: 1.15.0, path: CustomAdafruit_BusIO }
+      - name: Install Adafruit_MAX1704X
+        uses: actions/checkout@v4
+        with: { repository: adafruit/Adafruit_MAX1704X, ref: 1.0.2, path: CustomAdafruit_MAX1704X }
+      - name: Install Adafruit_TCA8418
+        run: cp -r libraries/Adafruit_TCA8418 CustomAdafruit_TCA8418
+
+      - name: Configure TFT_eSPI
+        run: |
+          rm -f CustomTFT_eSPI/User_Setup_Select.h
+          cp User*.h CustomTFT_eSPI/
+
+      - name: Install esptool
+        run: pip install esptool
+
+      - name: Build NetBLE firmware
+        uses: ArminJo/arduino-test-compile@v3.3.0
+        with:
+          sketch-names: esp32_marauder.ino
+          arduino-board-fqbn: "esp32:esp32:d32:FlashSize=16M,PartitionScheme=min_spiffs,PSRAM=enabled"
+          extra-arduino-cli-args: "--warnings none --build-property compiler.cpp.extra_flags='-D${{ env.FLAG }}'"
+          arduino-platform: esp32:esp32@${{ env.IDF_VER }}
+          platform-url: https://github.com/espressif/arduino-esp32/releases/download/${{ env.IDF_VER }}/package_esp32_dev_index.json
+
+      - name: Collect firmware artifacts
+        run: |
+          VERSION=$(grep '#define MARAUDER_VERSION' esp32_marauder/configs.h | sed -E 's/.*"v([^"]+)"/v\1/' | tr '.' '_')
+          DATE=$(date +%Y%m%d)
+          BD=./esp32_marauder/build/esp32.esp32.d32
+          ls -la "$BD"
+          mkdir -p out
+          cp "$BD/esp32_marauder.ino.bin" "out/netble_firmware_${VERSION}_${DATE}.bin"
+          cp "$BD/esp32_marauder.ino.bootloader.bin" "out/bootloader.bin" 2>/dev/null || true
+          cp "$BD/esp32_marauder.ino.partitions.bin" "out/partitions.bin" 2>/dev/null || true
+          cp "$(find /home/runner/.arduino15/packages/esp32 -name boot_app0.bin | head -1)" "out/boot_app0.bin" 2>/dev/null || true
+          echo "ARTIFACT=out/netble_firmware_${VERSION}_${DATE}.bin" >> $GITHUB_ENV
+          ls -la out
+
+      - name: Upload firmware
+        uses: actions/upload-artifact@v4
+        with:
+          name: netble-firmware
+          path: out/*
+          retention-days: 30
