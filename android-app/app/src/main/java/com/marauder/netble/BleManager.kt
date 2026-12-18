@@ -6,6 +6,7 @@ import android.bluetooth.BluetoothDevice
 import android.bluetooth.BluetoothGatt
 import android.bluetooth.BluetoothGattCallback
 import android.bluetooth.BluetoothGattCharacteristic
+import android.bluetooth.BluetoothGattDescriptor
 import android.bluetooth.BluetoothManager
 import android.bluetooth.BluetoothProfile
 import android.content.Context
@@ -177,10 +178,6 @@ class BleManager(private val context: Context) {
             appendMsg("已连接，服务就绪")
         }
 
-        override fun onCharacteristicChanged(g: BluetoothGatt, value: ByteArray) {
-            appendMsg(String(value, Charsets.UTF_8))
-        }
-
         override fun onCharacteristicChanged(
             g: BluetoothGatt,
             characteristic: BluetoothGattCharacteristic,
@@ -201,7 +198,7 @@ class BleManager(private val context: Context) {
         val ch = cmdChar ?: run { appendMsg("未连接"); return }
         val payload = "{\"id\":${++cmdSeq},\"cmd\":${quote(cmd)}}".toByteArray(Charsets.UTF_8)
         // Split into MTU-safe chunks (leave 3 bytes for ATT header). Effective MTU ~= 500.
-        val mtu = gatt?.mtu ?: 23
+        val mtu = gatt?.getMtu() ?: 23
         val chunkSize = (mtu - 3).coerceAtLeast(20).coerceAtMost(240)
         if (payload.size <= chunkSize) {
             writeChunk(ch, payload)
